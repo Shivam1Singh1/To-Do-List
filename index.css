@@ -1,0 +1,406 @@
+/* ---- theme tokens ---- */
+/* Three states, in order of precedence: */
+/*   1. data-theme="dark" / "light" -- the user pressed the toggle */
+/*   2. prefers-color-scheme -- the OS decides */
+/*   3. the day palette below -- the fallback */
+/* Day is on bare :root, so no colour depends on a media query to exist. */
+/* Night is declared twice: guarded by :not([data-theme="light"]) so the OS */
+/* can apply it, and unguarded so an explicit choice wins on a light OS. */
+
+:root {
+    color-scheme: light;
+
+    --page-a: #153677;
+    --page-b: #4e085f;
+    /* Day keeps the flat gradient it has always had. */
+    --glow-a: transparent;
+    --glow-b: transparent;
+
+    --card: #ffffff;
+    --card-line: transparent;
+    --field: #f2f3f7;
+    --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.5);
+
+    --text: #16203a;
+    --muted: #6b7490;
+    --line: #e7e9f0;
+    --accent: #ff5945;
+    --accent-ink: #ffffff;
+    --accent-glow: none;
+    --done: #99a0b4;
+}
+
+/* Night, chosen by the OS -- unless the user explicitly asked for day. */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
+
+        /* A saturated backdrop with two soft blooms, not flat near-black. */
+        --page-a: #0b1a4a;
+        --page-b: #2e0940;
+        --glow-a: rgba(84, 118, 255, 0.26);
+        --glow-b: rgba(255, 89, 69, 0.15);
+
+        /* The card sits above the backdrop: lighter, bluer, hairline edge. */
+        --card: #161e38;
+        --card-line: #2c3861;
+        --field: #202a4a;
+        --shadow: 0 30px 70px -25px rgba(0, 0, 0, 0.85);
+
+        --text: #f2f5fd;
+        --muted: #a4aecd;
+        --line: #2c3861;
+        --done: #7b86a8;
+        --accent-glow: 0 10px 26px -8px rgba(255, 89, 69, 0.65);
+    }
+}
+
+/* Night, chosen by the toggle -- wins on a light OS too. */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    /* A saturated backdrop with two soft blooms, not flat near-black. */
+    --page-a: #0b1a4a;
+    --page-b: #2e0940;
+    --glow-a: rgba(84, 118, 255, 0.26);
+    --glow-b: rgba(255, 89, 69, 0.15);
+
+    /* The card sits above the backdrop: lighter, bluer, hairline edge. */
+    --card: #161e38;
+    --card-line: #2c3861;
+    --field: #202a4a;
+    --shadow: 0 30px 70px -25px rgba(0, 0, 0, 0.85);
+
+    --text: #f2f5fd;
+    --muted: #a4aecd;
+    --line: #2c3861;
+    --done: #7b86a8;
+    --accent-glow: 0 10px 26px -8px rgba(255, 89, 69, 0.65);
+}
+
+/* Day by explicit choice -- wins on a dark OS; restores color-scheme. */
+:root[data-theme="light"] {
+    color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100dvh;
+    padding: clamp(0.75rem, 4vw, 3rem) clamp(0.6rem, 3vw, 1rem);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    /* Blooms add depth; transparent in day, so that theme is unchanged. */
+    background:
+        radial-gradient(55rem 38rem at 12% -12%, var(--glow-a), transparent 65%),
+        radial-gradient(45rem 34rem at 112% 8%, var(--glow-b), transparent 65%),
+        linear-gradient(135deg, var(--page-a), var(--page-b));
+    color: var(--text);
+    transition: color 0.25s ease;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.todo-app {
+    width: 100%;
+    max-width: 34rem;
+    padding: clamp(1.1rem, 4vw, 2.25rem);
+    background: var(--card);
+    border: 1px solid var(--card-line);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.app-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: clamp(0.9rem, 3vw, 1.4rem);
+}
+
+.app-head h1 {
+    font-size: clamp(1.3rem, 5vw, 1.75rem);
+    letter-spacing: -0.01em;
+}
+
+.app-head__aside {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.count {
+    font-size: 0.82rem;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+/* ---- day / night toggle ---- */
+
+.theme {
+    flex-shrink: 0;
+    width: 2.1rem;
+    height: 2.1rem;
+    display: grid;
+    place-items: center;
+    font-size: 1rem;
+    line-height: 1;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.theme:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.theme:active {
+    transform: scale(0.94);
+}
+
+/* ---- input row ---- */
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--field);
+    border-radius: 999px;
+    padding: 0.3rem 0.3rem 0.3rem 1.1rem;
+}
+
+.row input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: clamp(0.9rem, 3.5vw, 1rem);
+    padding: 0.75rem 0;
+}
+
+.row input::placeholder {
+    color: var(--muted);
+}
+
+.row button {
+    flex-shrink: 0;
+    border: 0;
+    outline: 0;
+    padding: 0.8rem clamp(1.1rem, 5vw, 2.2rem);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font: inherit;
+    font-size: clamp(0.85rem, 3.5vw, 1rem);
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 999px;
+    box-shadow: var(--accent-glow);
+    transition: filter 0.2s ease, transform 0.12s ease;
+}
+
+.row button:hover {
+    filter: brightness(1.08);
+}
+
+.row button:active {
+    transform: scale(0.97);
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.error {
+    margin-top: 0.7rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--accent);
+}
+
+/* ---- filters ---- */
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: clamp(0.9rem, 3vw, 1.4rem) 0 0.5rem;
+}
+
+.filters button {
+    padding: 0.4rem 0.85rem;
+    font: inherit;
+    font-size: 0.82rem;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.filters button:hover {
+    background: color-mix(in srgb, var(--line) 50%, transparent);
+}
+
+.filters button.is-active {
+    color: var(--accent-ink);
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.filters .clear {
+    margin-left: auto;
+}
+
+/* ---- list ---- */
+
+.list {
+    list-style: none;
+    /* Long lists scroll inside the card instead of stretching the page. */
+    max-height: min(50vh, 24rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.task {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.2rem 0;
+    border-bottom: 1px solid var(--line);
+    animation: appear 0.2s ease both;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.task__label {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 0;
+    cursor: pointer;
+}
+
+/* A real checkbox: the original PNG ::before circles were invisible to keyboards. */
+.task__check {
+    flex-shrink: 0;
+    appearance: none;
+    width: 1.4rem;
+    height: 1.4rem;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.task__check::after {
+    content: "";
+    width: 0.42rem;
+    height: 0.75rem;
+    border: solid #fff;
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg) translate(-1px, -1px) scale(0);
+    transition: transform 0.15s ease;
+}
+
+.task__check:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.task__check:checked::after {
+    transform: rotate(45deg) translate(-1px, -1px) scale(1);
+}
+
+.task__text {
+    min-width: 0;
+    font-size: clamp(0.92rem, 3.6vw, 1.03rem);
+    overflow-wrap: anywhere;
+}
+
+.task--done .task__text {
+    color: var(--done);
+    text-decoration: line-through;
+}
+
+.task__remove {
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    display: grid;
+    place-items: center;
+    font-size: 1.3rem;
+    line-height: 1;
+    color: var(--muted);
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.task__remove:hover {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.empty {
+    padding: 1.6rem 0.25rem;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.hint {
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    text-align: center;
+    color: var(--muted);
+}
+
+@media (hover: none) and (pointer: coarse) {
+    .hint {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body,
+    .todo-app,
+    .theme,
+    .task,
+    .task__check,
+    .task__check::after {
+        animation: none;
+        transition: none;
+    }
+
+    .theme:active {
+        transform: none;
+    }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "to-do-list",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A dependency-free to-do list with persistence, filters and in-place editing.",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/e2e.mjs",
+    "start": "npx --yes serve ."
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "todo",
+    "vanilla-js",
+    "localstorage",
+    "no-dependencies"
+  ]
+}
